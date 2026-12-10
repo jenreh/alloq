@@ -23,8 +23,8 @@ def sheet_state() -> tuple[PriceListState, AsyncMock]:
     user = MagicMock(is_admin=True, signed_in=True)
     login = MagicMock()
 
-    async def authenticated() -> MagicMock:
-        return user
+    async def authenticated() -> MagicMock | None:
+        return user if user.signed_in else None
 
     async def signed_in() -> bool:
         return user.signed_in

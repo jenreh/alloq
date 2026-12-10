@@ -8,7 +8,7 @@
   ![Version](https://img.shields.io/badge/version-2.0.5-blue)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
   [![Python](https://img.shields.io/badge/python-3.14%2B-orange)](https://www.python.org)
-  [![Reflex](https://img.shields.io/badge/reflex-0.10.0-purple)](https://reflex.dev)
+  [![Reflex](https://img.shields.io/badge/reflex-0.12.0-purple)](https://reflex.dev)
 
   [Features](#features) • [Documentation](#documentation) • [Getting Started](#getting-started) • [Development](#development) • [Deployment](#deployment)
 </div>
@@ -44,7 +44,7 @@ task docs:dev
 
 | Layer | Technology |
 | ----- | ---------- |
-| Framework | [Reflex](https://reflex.dev) 0.10.0 (full-stack Python) |
+| Framework | [Reflex](https://reflex.dev) 0.12.0 (full-stack Python) |
 | UI Components | [appkit_mantine](https://github.com/jenreh/appkit) (Mantine 9.5) |
 | Database | PostgreSQL 15 + SQLModel/SQLAlchemy 2.0 |
 | Migrations | Alembic (manually authored) |
@@ -256,6 +256,7 @@ two variables, read by `app/public_url.py`:
 | `REFLEX_FRONTEND_PATH=/alloq` | yes | yes | Prefixes assets and the router basename, and names the session cookie (`alloq_session`). Also set by `frontend_path` in the config. |
 | `REFLEX_BACKEND_PATH=/alloq` | yes | yes | Mounts the backend routes under the prefix. |
 | `REFLEX_API_URL=http://localhost:8080` | yes | yes | The origin of the websocket. A `localhost` host is swapped for the page's host in the browser. |
+| `REFLEX_SECRET_KEY` | no | yes | Signs the Reflex browser session cookie (at least 32 bytes, from the Key Vault). Without it every start generates a new key, so open pages lose their state after a restart, and replicas do not accept each other's cookies. |
 
 ```bash
 export PUBLIC_BASE_URL=http://localhost:8080 PUBLIC_PATH_PREFIX=/alloq \

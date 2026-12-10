@@ -5,37 +5,36 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "alembic>=1.20.1",
+    "alembic==1.20.1",
     "alloq-commons",
     "alloq-dashboard",
     "alloq-offer",
     "alloq-project",
     "alloq-team",
-    "appkit-user==1.19.1",
-    "appkit-mantine==1.19.1",
-    "appkit-commons[azure]==1.19.1",
-    "psycopg[binary,pool]==3.3.9",
-    "reflex==0.11.0",
-    "sqlmodel>=0.0.48",
-    "certifi>=2026.10.19",
-    "mako>=1.4.2",
-    "filelock>=4.2.1",
-    "virtualenv>=21.14.9",
+    "appkit-user==1.24.0",
+    "appkit-mantine==1.24.0",
+    "appkit-commons[azure]==1.24.0",
+    "psycopg[binary,pool]==3.3.10",
+    "reflex==0.12.0",
+    "sqlmodel>=0.0.50",
+    "certifi>=2026.11.20",
+    "mako==1.4.3",
+    "filelock==4.4.2",
 ]
 
 [dependency-groups]
 dev = [
     "aiosqlite==0.22.1",
-    "bump-my-version==1.8.1",
+    "bump-my-version==1.8.7",
     "detect-secrets==1.5.0",
-    "faker==40.54.0",
+    "faker==40.69.0",
     "pre-commit==4.7.0",
     "pytest_asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "pytest==9.2.0",
-    "ruff==0.17.5",
-    "ty==0.0.104",
-    "virtualenv==21.15.6",
+    "ruff==0.17.7",
+    "ty==1.3.0",
+    "virtualenv==21.17.3",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -242,7 +241,7 @@ exclude = [
 # Treat unresolved third-party imports as errors-off-by-default like mypy's
 # ignore_missing_imports; ty resolves imports from the project venv instead.
 [tool.ty.rules]
-unresolved-import = "warn"
+import-not-found = "warn"
 
 # Reflex Vars are typed as their Python value but behave as Var objects
 # (~, .contains, comparisons), so ty reports false positives in UI and state code.
@@ -255,11 +254,12 @@ include = [
 [tool.ty.overrides.rules]
 invalid-argument-type = "ignore"
 invalid-assignment = "ignore"
-invalid-method-override = "ignore"
-invalid-mutable-override = "ignore"
-invalid-return-type = "ignore"
+incompatible-method-override = "ignore"
+incompatible-mutable-override = "ignore"
+invalid-explicit-return = "ignore"
 invalid-type-form = "ignore"
-unresolved-attribute = "ignore"
+missing-attribute = "ignore"
+missing-union-attribute = "ignore"
 unsupported-operator = "ignore"
 deprecated = "ignore"
 
@@ -268,14 +268,15 @@ deprecated = "ignore"
 include = ["**/tests/**", "scripts/**"]
 
 [tool.ty.overrides.rules]
-call-non-callable = "ignore"
+not-callable = "ignore"
 deprecated = "ignore"
 invalid-argument-type = "ignore"
 invalid-assignment = "ignore"
 missing-argument = "ignore"
 no-matching-overload = "ignore"
 redundant-condition = "ignore"
-unresolved-attribute = "ignore"
+missing-attribute = "ignore"
+missing-union-attribute = "ignore"
 invalid-type-form = "ignore"
 unsupported-operator = "ignore"
 

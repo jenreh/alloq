@@ -23,6 +23,8 @@ import pytest
 import reflex as rx
 from alloq_commons.access import ACCESS_LEVEL_ATTR
 
+from appkit_user.authentication.decorators import GUARD_ATTRIBUTE
+
 PACKAGES = (
     "alloq_commons",
     "alloq_dashboard",
@@ -416,12 +418,8 @@ def _wrapper_chain(fn: Callable[..., Any]) -> Iterator[Callable[..., Any]]:
 
 
 def _is_decorated_by(fn: Callable[..., Any], decorator: str) -> bool:
-    # functools.wraps copies __qualname__, but not the wrapper's code object.
     return any(
-        getattr(getattr(f, "__code__", None), "co_qualname", "").startswith(
-            f"{decorator}."
-        )
-        for f in _wrapper_chain(fn)
+        getattr(f, GUARD_ATTRIBUTE, None) == decorator for f in _wrapper_chain(fn)
     )
 
 

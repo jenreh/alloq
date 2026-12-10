@@ -16,9 +16,16 @@ FORM = {"name": " Neujahr ", "date": "01.01.2027", "is_recurring": "on"}
 
 
 class _FakeLogin:
+    session_cookie = "session"
+    auth_token = ""
+    user_id = 1
+
     @property
     async def authenticated_user(self) -> Any:
-        return SimpleNamespace(user_id=1, is_admin=True)
+        return SimpleNamespace(user_id=1, is_admin=True, is_verified=True)
+
+    def _cache_session(self, _result: Any) -> None:
+        return None
 
     @property
     async def is_authenticated(self) -> bool:

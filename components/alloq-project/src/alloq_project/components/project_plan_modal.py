@@ -871,16 +871,13 @@ def _stepper() -> rx.Component:
 
 
 def _content() -> rx.Component:
-    return cast(
-        "rx.Component",
-        rx.match(
-            ProjectPlanState.step,
-            (0, _step_project_select()),
-            (1, _step_verteilung()),
-            (2, _step_mitarbeiter()),
-            (3, _step_preview()),
-            rx.fragment(),
-        ),
+    return rx.match(
+        ProjectPlanState.step,
+        (0, _step_project_select()),
+        (1, _step_verteilung()),
+        (2, _step_mitarbeiter()),
+        (3, _step_preview()),
+        rx.fragment(),
     )
 
 
