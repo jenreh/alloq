@@ -2,6 +2,7 @@
 # PostToolUse(Edit|Write): ruff-fix and format the edited Python file, warn at 1000 lines.
 path=$(jq -r '.tool_input.file_path // ""')
 case "$path" in *.py) ;; *) exit 0 ;; esac
+case "$path" in "$CLAUDE_PROJECT_DIR"/*) ;; *) exit 0 ;; esac
 [ -f "$path" ] || exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0

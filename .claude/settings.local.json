@@ -14,5 +14,8 @@
       "Bash(sed -i '' 's/numbers = outline_numbers\\(\\\\[c.level for c in chapters\\\\]\\)/numbers = outline_numbers\\(\\\\n            [c.level for c in chapters], [c.chapter_type for c in chapters]\\\\n        \\)/' services/chapters.py)",
       "Bash(sed -i '' 's/numbers = outline_numbers\\(\\\\[row.level for row in rows\\\\]\\)/numbers = outline_numbers\\(\\\\n        [row.level for row in rows], [row.chapter_type for row in rows]\\\\n    \\)/' services/export_snapshot.py)"
     ]
-  }
+  },
+  "disabledMcpjsonServers": [
+    "chrome-devtools"
+  ]
 }

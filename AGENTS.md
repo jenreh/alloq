@@ -2,12 +2,14 @@
 
 ## 1) Golden Rules
 
-1. **Think → Memory → Tools → Code → Memory.** Use code-reasoning; search Memory and claude-context first; minimal diff; write learnings back.
+Never guess, read the documentation if unsure.
+
+1. **Memory → Code → Memory.** Search Memory first; minimal diff; write learnings back.
 2. **Tests are truth.** Failures → fix code first. Change tests only if clearly wrong spec.
 3. **Minimal diff.** Add tests before code. Keep simple.
 4. **Consistency > cleverness.** Follow SOPs and stack idioms.
 5. **Memory multiplies.** Persist decisions, patterns, error signatures, proven fixes.
-6. **Files ≤ 1000 lines.** Exceed → refactor (see §5).
+6. **Files ≤ 1000 lines.** Exceed → refactor.
 7. No extensive docs/summaries/comments unless requested.
 8. No `--autogenerate` for Alembic migrations; write manually.
 9. No `cat` to create files; use tools.
@@ -18,30 +20,7 @@
 
 ---
 
-## 2) Task Bootstrap Pattern
-
-```markdown
-<!-- plan:start
-goal: <one line clear goal>
-constraints:
-- Python 3.14; Reflex UI; FastAPI; SQLAlchemy 2.0; Alembic; Pydantic; appkit_mantine;
-- logging: no f-strings in logger calls
-- files ≤ 1000 lines; apply design patterns where appropriate
-- minimal diff; add/adjust tests first
-definition_of_done:
-- tests pass; coverage ≥ 80% (non-Reflex classes & Reflex states); lint/type checks clean; memory updated
-steps:
-1) Search Memory for "<keywords>"
-2) Draft/adjust failing test to capture expected behavior
-3) Implement minimal code change
-4) Run task test; iterate until green
-5) Update Memory: decisions, patterns, error→fix
-plan:end -->
-```
-
----
-
-## 3) Tooling Decision Matrix
+## 2) Tooling Decision Matrix
 
 | Situation | Primary | Secondary | Store to Memory |
 | --- | --- | --- | --- |
@@ -55,16 +34,15 @@ Prefer official docs; widen via web search for cross-version issues.
 
 ---
 
-## 4) SOP — Development Workflow
+## 3) SOP — Development Workflow
 
 **Task Runner:** `task` (via `Taskfile.dist.yml`), not `make`.
 
 ### Prepare
 
 1. Memory first — search prior solutions.
-2. Reasoning plan — Task Bootstrap Pattern.
-3. `task sync` (uv, Python 3.14).
-4. `task test` — snapshot current failures.
+2. `task sync` (uv, Python 3.14).
+3. `task test` — snapshot current failures.
 
 ### Triage Failures
 
@@ -74,7 +52,7 @@ Prefer official docs; widen via web search for cross-version issues.
 
 ### Implement (Minimal Diff)
 
-- Tests-first for new behavior. Approved stacks only. Apply design patterns (see §5).
+- Tests-first for new behavior. Approved stacks only. Apply design patterns (python-clean-code skill).
 - **No `print`.** Use `logging` module.
 - **No f-strings in logger calls:**
 
@@ -101,19 +79,7 @@ Prefer official docs; widen via web search for cross-version issues.
 
 ---
 
-## 5) Python Code & Testing
-
-Full rules in **python-coding** skill. Key:
-
-- Python 3.14; uv; line length **88**.
-- No f-strings in logger calls.
-- Files **≤ 1000 lines**.
-- Test coverage ≥ 80%.
-- Type annotations on **all** functions/methods.
-
----
-
-## 6) Security & Config
+## 4) Security & Config
 
 - No credentials in code/history; `.env` local, Key Vault prod.
 - Non-secret YAML; env `__` override pattern.
@@ -123,15 +89,7 @@ Full rules in **python-coding** skill. Key:
 
 ---
 
-## 7) Search SOPs
-
-- **Context7 first** for framework truths; cite in Memory.
-- **DuckDuckGo** for cross-version issues; prefer official docs.
-- Store only final answer: minimal snippet + rationale + version pins + link.
-
----
-
-## 8) Task Checklist / Definition of Done
+## 5) Task Checklist / Definition of Done
 
 - [ ] Tests added/updated; all green
 - [ ] Coverage ≥ 80%
@@ -141,26 +99,3 @@ Full rules in **python-coding** skill. Key:
 - [ ] Migrations reviewed & documented
 - [ ] Documentation & README.md updated
 - [ ] Memory updated (decisions, patterns, error→fix, learnings)
-
----
-
-## 9) Skills
-
-| Skill | Purpose |
-| --- | --- |
-| `alloq-implementation` | **Load first for every code change.** Alloq layers, handler authorization, test recipes, definition of done |
-| `python-coding` | Python 3.14 style, logging, type annotations, design patterns, testing |
-| `python-clean-code` | Enforce Clean Code Developer (CCD) architecture and software quality principles |
-| `code-cleanup` | Refactor and simplify Python files modified in the current session if they get complex/big |
-| `boost` | Use when the user wants to refine, sharpen, or expand a rough idea into a detailed implementation prompt |
-| `reflex-state-and-architecture` | State design, event handlers, background tasks, form validation, page factory, service registry, repo pattern, DB models, architecture |
-| `reflex-testing-state` | Pytest unit tests for Reflex State — event handlers, computed vars, substates |
-| `reflex-docs` | Reflex.dev framework documentation |
-| `frontend-design` | Create distinctive, production-grade frontend interfaces |
-| `appkit-mantine-reference` | Full API for appkit_mantine components — inputs, layout, overlays, charts, data display, navigation |
-| `appkit-commons` | app configuration, service registry, DB repository pattern, DB entities, DB custom column types, scheduler |
-
-<!-- entire-agent:begin -->
-Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
-@.entire/agent-guide.md
-<!-- entire-agent:end -->

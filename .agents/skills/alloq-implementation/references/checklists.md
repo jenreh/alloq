@@ -76,6 +76,6 @@ Everything above, plus: repository with singleton, exports in `entities/__init__
    after the expected behaviour (`test_drill_down_score_clamps_impact`).
 2. Fix at the source of the wrong value, not where it shows. If two places compute
    the same thing, make one call the other instead of copying the formula.
-3. Keep the diff small, even in files over 1000 lines; note the file size in your
-   summary instead of refactoring unasked.
+3. Keep the diff small. If the file is over 1000 lines, refactor it below the limit
+   (see `pitfalls.md`).
 4. Run the touched test file, then the full gates.

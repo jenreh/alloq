@@ -60,21 +60,13 @@ sessions; search memory for more detail.
 
 ## Files over the 1000-line limit
 
-These were already too long when this skill was written:
+A touched file must end the task at 1000 lines or fewer; the post-edit hook blocks
+otherwise.
 
-| File | Lines (2026-10-18) |
-| --- | --- |
-| `alloq_project/states/project_state.py` | ~1460 |
-| `alloq_project/states/project_plan_state.py` | ~1250 |
-| `alloq_dashboard/services/aggregation.py` | ~1190 |
-| `alloq_team/states/team_state.py` | ~990 (at the limit) |
-
-When a task touches one of them:
-
-- Bug fixes: keep the change local and small; do not refactor unasked.
-- New features: put new code into a new module (a mixin for states, a new service
-  module for aggregation logic) and import it, so the file does not grow.
-- Mention the file size in the summary so the user can plan a split.
+- File over the limit: refactor it below the limit as part of the task. Move code
+  into a new module (a mixin for states, a new service module for aggregation logic)
+  and import it.
+- File that would cross the limit: put the new code into a new module instead.
 
 Run `python .claude/skills/alloq-implementation/scripts/check_file_sizes.py` for the
 current list.

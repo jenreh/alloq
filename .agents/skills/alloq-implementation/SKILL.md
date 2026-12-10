@@ -5,12 +5,12 @@ description: Alloq house rules for writing code in this repo - architecture map,
 
 # Alloq implementation
 
-Alloq is a Reflex 0.10 app for resource and project planning. The generic skills
+Alloq is a Reflex app for resource and project planning. The generic skills
 explain Python, Reflex and appkit in general. This skill is the Alloq layer: where
 code goes in this repo, which guards it must keep green, and how Alloq tests look.
 When the two disagree, this skill wins, because it describes the code as it is.
 
-Stack: Python 3.14, uv workspace (`UV_PROJECT_ENVIRONMENT=.venv.mac`), Reflex 0.10,
+Stack: Python 3.14, uv workspace (`UV_PROJECT_ENVIRONMENT=.venv.mac`), Reflex (see `uv.lock`),
 appkit-* (`appkit_mantine as mn`, `appkit_commons`, `appkit_user`, `appkit_ui`),
 SQLAlchemy 2.0 async, Pydantic, Alembic, PostgreSQL in production and SQLite in tests.
 UI text is German. Code, comments and log messages are English.
@@ -47,6 +47,7 @@ Host app `app/` (entry `app/app.py`, admin pages `app/pages/*.py`, sidebar in
 | `alloq-project` | projects and planning: `components/`, `services/`, `states/`, `pages.py` |
 | `alloq-dashboard` | dashboard and portfolio: same layout, `models.py` for card payloads |
 | `alloq-team` | team overview and employees: same layout |
+| `alloq-offer` | offers and the offer workshop: `entities.py`, `models.py`, `repository.py`, `services/`, `states/`, `components/`, `workshop/`, offer configuration in `admin/` |
 
 Layers, in the order data flows (paths for departments under
 `components/alloq-commons/src/alloq_commons/`):
@@ -90,13 +91,15 @@ Details, snippets and the background-load pattern: `references/architecture.md`.
 
 ## Security: the handler authorization contract
 
-Access levels (`alloq_commons.access`): admins may do everything; the project
-manager role may read and edit every planning page (dashboard, planning, projects,
-team) but not the administration; the employee role may only read planning and
-projects. Page guards (`admin_only=True`, `editor_only`, `viewer_only`) only hide
+Access levels (`alloq_commons.access`): roles add up, and only roles grant access.
+The admin switch opens just the administration. The project manager role reads and
+edits planning and projects and opens dashboard and team (it needs the employee role
+too); the employee role only reads planning and projects. Every signed-in user reads
+offers; only the offer editor role changes them; the offer configuration is open to
+admins and the offer admin role. Page guards (`admin_only=True`, `editor_only`, `viewer_only`) only hide
 the page. Event handlers run over the websocket for anyone with a session, so every
 handler protects itself. `tests/test_handler_authorization.py` enforces this for all
-states in the four packages. For each new or changed handler pick exactly one case:
+states in the packages its `PACKAGES` lists. For each new or changed handler pick exactly one case:
 
 1. **Reads or writes data in a planning package** (`alloq_dashboard`,
    `alloq_project`, `alloq_team`, `SidebarState`) → `@rx.event` then
@@ -173,8 +176,7 @@ Recipes and snippets: `references/testing.md`.
 - [ ] Every new handler has its guard or its allowlist entry
 - [ ] New migration is hand-written, uses `op.batch_alter_table` for column changes,
       has a real `downgrade()`
-- [ ] No touched file grew past 1000 lines; files already over it did not grow
-      without reason (see `references/pitfalls.md`)
+- [ ] No touched file is over 1000 lines (see `references/pitfalls.md`)
 - [ ] German UI text, theme tokens, no `print`, no f-strings in logs
 - [ ] Memory updated with new traps or decisions
 
