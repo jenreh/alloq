@@ -1,0 +1,171 @@
+{
+  "title": "alloq",
+  "themeConfig": {
+    "nav": [
+      {
+        "text": "Architecture",
+        "link": "/architecture/calculations",
+        "activeMatch": "^/architecture/"
+      },
+      {
+        "text": "Features",
+        "link": "/features/absences",
+        "activeMatch": "^/features/"
+      },
+      {
+        "text": "Guide",
+        "link": "/guide/contributing",
+        "activeMatch": "^/guide/"
+      },
+      {
+        "text": "Reference",
+        "link": "/reference/commands",
+        "activeMatch": "^/reference/"
+      }
+    ],
+    "sidebar": {
+      "/architecture/": [
+        {
+          "text": "Architecture",
+          "items": [
+            {
+              "text": "Calculations",
+              "link": "/architecture/calculations"
+            },
+            {
+              "text": "Data model",
+              "link": "/architecture/data-model"
+            },
+            {
+              "text": "Layers",
+              "link": "/architecture/layers"
+            },
+            {
+              "text": "Architecture overview",
+              "link": "/architecture/overview"
+            },
+            {
+              "text": "Security and access",
+              "link": "/architecture/security-and-access"
+            }
+          ]
+        }
+      ],
+      "/features/": [
+        {
+          "text": "Features",
+          "items": [
+            {
+              "text": "Absences and availability",
+              "link": "/features/absences"
+            },
+            {
+              "text": "Roles, rates, departments and holidays",
+              "link": "/features/master-data"
+            },
+            {
+              "text": "Offer workshop template (QUO)",
+              "link": "/features/offer-workshop-template"
+            },
+            {
+              "text": "Offer workshop",
+              "link": "/features/offer-workshop"
+            },
+            {
+              "text": "Offers",
+              "link": "/features/offers"
+            },
+            {
+              "text": "Planning grid",
+              "link": "/features/planning-grid"
+            },
+            {
+              "text": "Planning filters and view",
+              "link": "/features/planning-view"
+            },
+            {
+              "text": "Portfolio staffing and capacity",
+              "link": "/features/portfolio-capacity"
+            },
+            {
+              "text": "Portfolio overview",
+              "link": "/features/portfolio"
+            },
+            {
+              "text": "Maintain and track a project",
+              "link": "/features/project-tracking"
+            },
+            {
+              "text": "Find and create projects",
+              "link": "/features/projects"
+            },
+            {
+              "text": "Sign in and find your way",
+              "link": "/features/sign-in"
+            },
+            {
+              "text": "Staff a project",
+              "link": "/features/staffing"
+            },
+            {
+              "text": "Story map",
+              "link": "/features/story-map"
+            },
+            {
+              "text": "Team",
+              "link": "/features/team"
+            },
+            {
+              "text": "Users and access",
+              "link": "/features/users-and-access"
+            }
+          ]
+        }
+      ],
+      "/guide/": [
+        {
+          "text": "Guide",
+          "items": [
+            {
+              "text": "Contributing",
+              "link": "/guide/contributing"
+            },
+            {
+              "text": "Getting started",
+              "link": "/guide/getting-started"
+            }
+          ]
+        }
+      ],
+      "/reference/": [
+        {
+          "text": "Reference",
+          "items": [
+            {
+              "text": "Commands",
+              "link": "/reference/commands"
+            },
+            {
+              "text": "Configuration",
+              "link": "/reference/configuration"
+            },
+            {
+              "text": "Glossary",
+              "link": "/reference/glossary"
+            },
+            {
+              "text": "Testing",
+              "link": "/reference/testing"
+            }
+          ]
+        }
+      ],
+      "/": [
+        {
+          "text": "Alloq developer docs",
+          "link": "/"
+        }
+      ]
+    }
+  }
+}
