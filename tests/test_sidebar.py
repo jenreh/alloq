@@ -49,7 +49,9 @@ class _FakeLogin:
         return None
 
 
-USER = SimpleNamespace(user_id=1, is_admin=True, roles=[], email="ada@example.com")
+USER = SimpleNamespace(
+    user_id=1, is_admin=True, roles=[], email="ada@example.com", is_verified=True
+)
 
 
 def _state(*, is_admin: bool = True, roles: list[str] | None = None) -> SidebarState:

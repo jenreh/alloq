@@ -27,11 +27,23 @@ from alloq_commons.roles import (
 from appkit_commons.roles import Role
 from appkit_user.authentication.backend.models import User
 from appkit_user.authentication.components.components import requires_role
+from appkit_user.authentication.session_validation import (
+    SessionStatus,
+    SessionValidationResult,
+    SessionValidator,
+    is_pending_approval,
+    welcome_route,
+)
 from appkit_user.authentication.states import LoginState, UserSession
 
 logger = logging.getLogger(__name__)
 
 _NOT_AUTHORIZED_MSG: Final = "Sie haben keine Berechtigung für diese Aktion."
+_CHECK_FAILED_MSG: Final = (
+    "Ihre Anmeldung konnte nicht geprüft werden. Bitte versuchen Sie es erneut."
+)
+
+_VALIDATOR: Final = SessionValidator()
 
 ACCESS_LEVEL_ATTR: Final = "alloq_access_level"
 """Attribute naming the guard (``viewer``/``editor``) of a decorated handler."""
@@ -107,22 +119,48 @@ def _holds(role: Role) -> Callable[[User], bool]:
     return lambda user: has_role(user, role)
 
 
+async def _validate(login_state: LoginState) -> SessionValidationResult:
+    """Look the caller's session up; a valid one refreshes the cached user."""
+    token = login_state.session_cookie or login_state.auth_token
+    result = await _VALIDATOR.validate(token, login_state.user_id)
+    login_state._cache_session(result)  # noqa: SLF001 - appkit's helper, ignores invalid results
+    return result
+
+
+async def session_user(state: Any) -> tuple[LoginState, SessionValidationResult]:
+    """Check the caller's session against the database, never the cached user.
+
+    A deleted or expired session, a deactivated user and changed roles take
+    effect at once. In a background handler call it inside ``async with self``.
+    """
+    login_state = await state.get_state(LoginState)
+    return login_state, await _validate(login_state)
+
+
 def _guard[F: Callable[..., Any]](
     func: F, allowed: Callable[[User], bool], level: str
 ) -> F:
     """Wrap event handler ``func`` so only ``allowed`` users run it.
 
-    Mirrors appkit's ``requires_admin``: unauthenticated callers are redirected
-    to login, everyone else without the right gets a permission error.
+    Checks the session in the database like appkit's ``requires_admin``: a
+    failing check is refused, a dead session is redirected by ``redir``, a user
+    awaiting approval goes to the welcome page, and everyone else without the
+    right gets a permission error.
     """
 
     async def _check(self: Any) -> tuple[bool, Any]:
         """``(allowed, event)``; ``event`` answers a denied call."""
-        login_state = await self.get_state(LoginState)
-        user = await login_state.authenticated_user
-        if user is None:
-            logger.debug("User not authenticated, redirecting to login.")
+        login_state, result = await session_user(self)
+        if result.status is SessionStatus.ERROR:
+            logger.warning("Session check failed, refusing '%s'", func.__name__)
+            return False, rx.toast.error(_CHECK_FAILED_MSG, position="top-right")
+        user = result.user
+        if not result.is_valid or user is None:
+            logger.debug("No valid session for '%s', redirecting.", func.__name__)
             return False, await login_state.redir()
+        if is_pending_approval(user):
+            logger.debug("User awaits approval, redirecting to welcome page.")
+            return False, rx.redirect(welcome_route())
         if not allowed(user):
             logger.warning(
                 "User user_id=%s denied %s action '%s'",

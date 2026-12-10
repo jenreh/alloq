@@ -197,6 +197,7 @@ def _login_as(
             user_id=1,
             is_admin=is_admin,
             roles=[*(roles or []), *(_PLANNER_ROLES if is_admin else [])],
+            is_verified=True,
         )
     )
 

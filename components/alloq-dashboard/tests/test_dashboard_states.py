@@ -31,13 +31,20 @@ from appkit_user.authentication.backend.models import User
 _LOADER = "alloq_dashboard.states.dashboard_states.aggregation.load_projects_overview"
 _ADMIN = User(
     user_id=1,
+    is_verified=True,
     name="Admin",
     is_admin=True,
     roles=[PROJECT_MANAGER_ROLE.name, EMPLOYEE_ROLE.name],
 )
-_MEMBER = User(user_id=2, name="Member", is_admin=False)
-_EMPLOYEE = User(user_id=3, name="Employee", roles=[EMPLOYEE_ROLE.name])
-_MANAGER = User(user_id=4, name="Manager", roles=[PROJECT_MANAGER_ROLE.name])
+_MEMBER = User(user_id=2, is_verified=True, name="Member", is_admin=False)
+_EMPLOYEE = User(
+    user_id=3, is_verified=True, name="Employee", roles=[EMPLOYEE_ROLE.name]
+)
+_MANAGER = User(
+    user_id=4, is_verified=True, name="Manager", roles=[PROJECT_MANAGER_ROLE.name]
+)
+
+_PENDING_MANAGER = User(user_id=5, name="Neu", roles=[PROJECT_MANAGER_ROLE.name])
 
 
 def _load_fn(state_cls: type) -> Callable[..., Coroutine[Any, Any, None]]:
@@ -144,7 +151,7 @@ async def test_projects_overview_load_records_error() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("user", [_MEMBER, _EMPLOYEE, None])
+@pytest.mark.parametrize("user", [_MEMBER, _EMPLOYEE, _PENDING_MANAGER, None])
 async def test_card_load_rejects_non_admin(user: User | None) -> None:
     state = ProjectsOverviewState()
     loader = AsyncMock(return_value=ProjectsOverviewKpi(total=7))

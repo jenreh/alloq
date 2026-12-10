@@ -18,7 +18,9 @@ _PLANNER_ROLES = [PROJECT_MANAGER_ROLE.name, EMPLOYEE_ROLE.name]
 class _AdminLogin:
     @property
     async def authenticated_user(self) -> Any:
-        return SimpleNamespace(user_id=1, is_admin=True, roles=_PLANNER_ROLES)
+        return SimpleNamespace(
+            user_id=1, is_admin=True, roles=_PLANNER_ROLES, is_verified=True
+        )
 
 
 def _get_state(team: SimpleNamespace) -> AsyncMock:

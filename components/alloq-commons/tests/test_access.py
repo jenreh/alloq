@@ -2,10 +2,11 @@
 
 from collections.abc import AsyncGenerator
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 import pytest
 import reflex as rx
+from alloq_commons import access
 from alloq_commons.access import (
     CAN_EDIT,
     NO_ACCESS_MSG,
@@ -30,14 +31,19 @@ from alloq_commons.roles import (
 
 from appkit_commons.roles import Role
 from appkit_user.authentication.backend.models import User
+from appkit_user.authentication.session_validation import (
+    SessionStatus,
+    SessionValidationResult,
+    welcome_route,
+)
 
-ADMIN = User(user_id=1, is_admin=True)
-EMPLOYEE = User(user_id=2, roles=[EMPLOYEE_ROLE.name])
-MANAGER = User(user_id=3, roles=[PROJECT_MANAGER_ROLE.name])
-OTHER = User(user_id=4, roles=["department_1"])
-OFFER_EDITOR = User(user_id=5, roles=[OFFER_EDITOR_ROLE.name])
-NO_ROLES = User(user_id=6)
-OFFER_ADMIN = User(user_id=7, roles=[OFFER_ADMIN_ROLE.name])
+ADMIN = User(user_id=1, is_verified=True, is_admin=True)
+EMPLOYEE = User(user_id=2, is_verified=True, roles=[EMPLOYEE_ROLE.name])
+MANAGER = User(user_id=3, is_verified=True, roles=[PROJECT_MANAGER_ROLE.name])
+OTHER = User(user_id=4, is_verified=True, roles=["department_1"])
+OFFER_EDITOR = User(user_id=5, is_verified=True, roles=[OFFER_EDITOR_ROLE.name])
+NO_ROLES = User(user_id=6, is_verified=True)
+OFFER_ADMIN = User(user_id=7, is_verified=True, roles=[OFFER_ADMIN_ROLE.name])
 
 
 class _FakeLogin:
@@ -300,3 +306,81 @@ def test_no_access_links_to_the_offers_for_everyone() -> None:
     rendered = str(no_access())
     assert '"/offers"' in rendered
     assert "user.roles" not in rendered
+
+
+_REAL_VALIDATE = access._validate
+
+
+class _SessionLogin(_FakeLogin):
+    """A login whose cached user differs from what the session table says."""
+
+    session_cookie = "session-token"
+    auth_token = ""
+    user_id = 3
+
+    def __init__(self, cached: User | None) -> None:
+        super().__init__(cached)
+        self.cached_results: list[SessionValidationResult] = []
+
+    def _cache_session(self, result: SessionValidationResult) -> None:
+        self.cached_results.append(result)
+
+
+def _session_editor(
+    cached: User | None, result: SessionValidationResult
+) -> tuple[_Editor, AsyncMock, Any]:
+    editor = _Editor(cached)
+    editor.login = _SessionLogin(cached)
+    editor.get_state = AsyncMock(return_value=editor.login)
+    validate = AsyncMock(return_value=result)
+    patches = patch.multiple(access, _validate=_REAL_VALIDATE)
+    return editor, validate, patches
+
+
+class TestSessionCheck:
+    """The guards ask the session table, never the cached user."""
+
+    async def test_roles_come_from_the_session_not_the_cache(self) -> None:
+        demoted = SessionValidationResult(SessionStatus.VALID, user=EMPLOYEE)
+        editor, validate, patches = _session_editor(MANAGER, demoted)
+        with patches, patch.object(access._VALIDATOR, "validate", validate):
+            assert await editor.save(3) is not None
+        assert editor.calls == 0
+        validate.assert_awaited_once_with("session-token", 3)
+        assert editor.login.cached_results == [demoted]
+
+    async def test_a_promoted_user_may_edit_at_once(self) -> None:
+        promoted = SessionValidationResult(SessionStatus.VALID, user=MANAGER)
+        editor, validate, patches = _session_editor(EMPLOYEE, promoted)
+        with patches, patch.object(access._VALIDATOR, "validate", validate):
+            assert await editor.save(3) == 4
+        assert editor.calls == 1
+
+    @pytest.mark.parametrize("status", [SessionStatus.ABSENT, SessionStatus.EXPIRED])
+    async def test_a_dead_session_is_redirected(self, status: SessionStatus) -> None:
+        editor, validate, patches = _session_editor(
+            MANAGER, SessionValidationResult(status)
+        )
+        with patches, patch.object(access._VALIDATOR, "validate", validate):
+            assert await editor.save(3) == "redirect"
+        assert editor.calls == 0
+
+    async def test_a_failing_check_is_refused(self) -> None:
+        editor, validate, patches = _session_editor(
+            MANAGER, SessionValidationResult(SessionStatus.ERROR)
+        )
+        with patches, patch.object(access._VALIDATOR, "validate", validate):
+            events = await _collect(editor.save_stream())
+        assert editor.calls == 0
+        assert access._CHECK_FAILED_MSG in str(events)
+        assert not editor.login.redirected
+
+    async def test_a_user_awaiting_approval_is_sent_to_welcome(self) -> None:
+        pending = User(user_id=3, roles=[PROJECT_MANAGER_ROLE.name])
+        editor, validate, patches = _session_editor(
+            pending, SessionValidationResult(SessionStatus.VALID, user=pending)
+        )
+        with patches, patch.object(access._VALIDATOR, "validate", validate):
+            result = await editor.save(3)
+        assert editor.calls == 0
+        assert welcome_route() in str(result)

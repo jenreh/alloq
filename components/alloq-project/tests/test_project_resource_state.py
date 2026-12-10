@@ -61,6 +61,7 @@ async def _patch_states(
             user_id=1,
             is_admin=is_admin,
             roles=_PLANNER_ROLES if is_admin else [],
+            is_verified=True,
         )
 
     async def _get_state(cls: type) -> Any:

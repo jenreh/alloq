@@ -32,12 +32,13 @@ _PLANNER_ROLES = [PROJECT_MANAGER_ROLE.name, EMPLOYEE_ROLE.name]
 LOADER = "alloq_dashboard.states.portfolio_state.portfolio.load_portfolio"
 ADMIN = User(
     user_id=1,
+    is_verified=True,
     name="Katrin",
     email="katrin@example.com",
     is_admin=True,
     roles=_PLANNER_ROLES,
 )
-MEMBER = User(user_id=2, name="Ben", is_admin=False)
+MEMBER = User(user_id=2, is_verified=True, name="Ben", is_admin=False)
 
 
 class _FakeLogin:

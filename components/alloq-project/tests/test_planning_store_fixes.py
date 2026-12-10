@@ -46,6 +46,7 @@ class _FakeLogin:
             user_id=1,
             is_admin=self.is_admin,
             roles=[*self.roles, *(_PLANNER_ROLES if self.is_admin else [])],
+            is_verified=True,
         )
 
     async def redir(self) -> None:

@@ -51,7 +51,11 @@ class _FakeLogin:
 
 
 def _login_as_admin(state: Any) -> None:
-    login = _FakeLogin(SimpleNamespace(user_id=1, is_admin=True, roles=_PLANNER_ROLES))
+    login = _FakeLogin(
+        SimpleNamespace(
+            user_id=1, is_admin=True, roles=_PLANNER_ROLES, is_verified=True
+        )
+    )
     object.__setattr__(state, "get_state", AsyncMock(return_value=login))
 
 
