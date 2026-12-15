@@ -89,6 +89,14 @@ UV_PROJECT_ENVIRONMENT=.venv.mac
 
 `PROFILES=local` loads `configuration/config.local.yaml` on top of `configuration/config.yaml`. With `SECRET_PROVIDER=local`, the `secret:` values in the config are read from environment variables, for example `ALLOQ_DB_USER` for `secret:alloq-db-user`. The [Getting started](docs/guide/getting-started.md#secrets) guide lists every secret the local profile needs.
 
+To use a local AppKit Vault, set these values in `.env` and run `uv run appkit-secrets login` before running migrations.
+
+```dotenv
+SECRET_PROVIDER=azure
+AZURE_KEY_VAULT_URL=https://localhost:8443
+APPKIT_VAULT_CA_BUNDLE=${HOME}/.config/appkit/vault-certs/ca.pem
+```
+
 To use the Compose database, start only that service. It listens on host port `5433`:
 
 ```bash
@@ -268,3 +276,10 @@ reflex run --env prod --backend-only --backend-port 8002
 
 Use `/alloq/ping` as the health probe. Reflex's `/_health` needs `reflex[db]`,
 which this app does not install.
+
+### Login options
+
+The login page shows the email and password form by default. Set
+`password_login_enabled: false` under `app` in the active YAML profile or set
+`APP__PASSWORD_LOGIN_ENABLED=false` when building the frontend to show only
+the configured SSO providers.

@@ -13,7 +13,9 @@ import reflex as rx
 from reflex.event import EventType
 
 import appkit_mantine as mn
+from alloq_commons.access import viewer_only
 from appkit_mantine.patterns import LoadingState
+from appkit_user.authentication.states import UserSession
 from appkit_user.authentication.templates import authenticated_page
 
 NARROW_PX = 768
@@ -90,6 +92,7 @@ def app_page(
     scope: rx.Component | None = None,
     padded: bool = True,
     admin_only: bool = False,
+    viewer_required: bool = False,
     on_load: EventType[()] | list[Any] | None = None,
 ) -> Callable[[Callable[[], rx.Component]], rx.Component]:
     """Authenticated page in the app shell.
@@ -99,7 +102,13 @@ def app_page(
     """
 
     def template(content: rx.Component) -> rx.Component:
-        return app_layout(sidebar, toolbar, content, scope=scope, padded=padded)
+        layout = app_layout(sidebar, toolbar, content, scope=scope, padded=padded)
+        if viewer_required:
+            return rx.cond(
+                UserSession.is_hydrated & UserSession.user.is_verified,
+                viewer_only(layout),
+            )
+        return layout
 
     return authenticated_page(
         route=route,

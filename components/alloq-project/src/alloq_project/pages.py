@@ -50,22 +50,20 @@ def create_planning_page(
             )
         ),
         padded=False,
+        viewer_required=True,
         on_load=PlanningStore.load,
     )
     def _planning_page() -> rx.Component:
-        return viewer_only(
-            mn.box(
-                rx.match(
-                    PlanningStore.view_mode,
-                    ("Grid", planning_grid()),
-                    ("Abwesenheiten", planning_gantt()),
-                    ("Projekte", planning_project_view()),
-                    rx.fragment(),
-                ),
-                project_plan_modal(),
-                class_name="aq-planning-body",
+        return mn.box(
+            rx.match(
+                PlanningStore.view_mode,
+                ("Grid", planning_grid()),
+                ("Abwesenheiten", planning_gantt()),
+                ("Projekte", planning_project_view()),
+                rx.fragment(),
             ),
-            fallback=no_access(),
+            project_plan_modal(),
+            class_name="aq-planning-body",
         )
 
     return _planning_page

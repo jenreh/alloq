@@ -10,6 +10,8 @@ reflex:
 app:
   environment: local
   logging: logging.yaml
+  # Set false to show only the configured SSO providers on the login screen.
+  password_login_enabled: false
 
   database:
     echo: False

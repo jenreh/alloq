@@ -17,6 +17,7 @@ app:
   logging: logging.prod.yaml
   environment: production
   backend_timeout: 180 # seconds
+
   # Reverse-proxy addresses allowed to set X-Forwarded-Proto (unset: trust all).
   # Set it where the backend port is reachable without the proxy; behind the
   # platform container the backend listens on loopback only. Production reads

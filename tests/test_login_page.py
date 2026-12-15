@@ -2,12 +2,15 @@
 
 import json
 
+import pytest
 import reflex as rx
 from reflex_base.registry import RegistrationContext
 
 import appkit_mantine as mn
+from appkit_commons.configuration.configuration import Configuration
 from appkit_user.authentication.states import LoginState
 
+from app.configuration import AppConfig
 from app.pages.login import create_login_page, login_view, splash_layout
 
 
@@ -28,11 +31,32 @@ class TestLoginView:
         assert 'name:"password"' in rendered
         assert _text("Passwort vergessen?") in rendered
 
+    def test_password_login_accepts_admin_username_without_email_address(self) -> None:
+        rendered = str(login_view())
+        assert 'name:"username"' in rendered
+        assert 'type:"text"' in rendered
+        assert 'type:"email"' not in rendered
+
     def test_single_sign_on_buttons(self) -> None:
         rendered = str(login_view())
         assert "Mit Microsoft anmelden" in rendered
         assert "Mit GitHub anmelden" in rendered
         assert "enable_azure_oauth" in rendered
+
+    def test_password_form_can_be_hidden(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("APP__PASSWORD_LOGIN_ENABLED", "false")
+        settings = Configuration[AppConfig]()
+        monkeypatch.setattr("app.pages.login.configure", lambda: settings)
+
+        rendered = str(login_view())
+
+        assert 'name:"username"' not in rendered
+        assert 'name:"password"' not in rendered
+        assert _text("Passwort vergessen?") not in rendered
+        assert 'label:"oder"' not in rendered
+        assert "Mit Microsoft anmelden" in rendered
+        assert "Mit GitHub anmelden" in rendered
+        assert "error_message" in rendered
 
 
 def test_registers_route_and_clears_token_on_load() -> None:

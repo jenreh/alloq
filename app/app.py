@@ -22,6 +22,7 @@ from appkit_user.authentication.pages import (  # noqa: F401
 from appkit_user.user_management.pages import (
     create_password_reset_confirm_page,
     create_password_reset_request_page,
+    create_welcome_page,
 )
 
 from app.components.sidebar import sidebar
@@ -52,6 +53,7 @@ def auth_page_logos() -> dict[str, str]:
 
 
 create_login_page()
+create_welcome_page(splash_layout)
 create_profile_page(sidebar())
 create_password_reset_request_page(splash_layout, **auth_page_logos())
 create_password_reset_confirm_page(splash_layout, **auth_page_logos())

@@ -1,6 +1,7 @@
 """Tests for app.configuration module."""
 
 import logging
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -8,6 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from appkit_commons.configuration.configuration import Environment
+from appkit_commons.configuration.secret_backends.azure import create_azure_client
 
 from app.configuration import AppConfig, check_production_security, configure
 
@@ -18,6 +20,21 @@ def _app(environment: Environment, *, secure: bool, proxies: set[str] | None) ->
         trusted_proxies=proxies,
         authentication=SimpleNamespace(session_cookie_secure=secure),
     )
+
+
+def test_local_vault_client_verifies_tls_with_exported_ca(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    vault_url = "https://localhost:8443"
+    ca_bundle = str(tmp_path / "ca.pem")
+    monkeypatch.setenv("AZURE_KEY_VAULT_URL", vault_url)
+    monkeypatch.setenv("APPKIT_VAULT_CA_BUNDLE", ca_bundle)
+
+    with patch("azure.keyvault.secrets.SecretClient") as client:
+        create_azure_client()
+
+    assert client.call_args.kwargs["vault_url"] == vault_url
+    assert client.call_args.kwargs["connection_verify"] == ca_bundle
 
 
 class TestCheckProductionSecurity:

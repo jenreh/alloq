@@ -17,7 +17,7 @@ from collections.abc import AsyncGenerator
 from typing import Any
 
 import reflex as rx
-from alloq_commons.access import requires_editor, requires_viewer
+from alloq_commons.access import requires_editor, requires_viewer, requires_viewer_page
 from alloq_commons.entities import CapacityEntity, RoleEntity
 from alloq_commons.models.employee import Employee
 from alloq_commons.models.project import Project
@@ -591,7 +591,7 @@ class PlanningStore(
         )
 
     @rx.event
-    @requires_viewer
+    @requires_viewer_page
     async def load(self) -> AsyncGenerator[Any]:
         """Load entity caches and populate the grid for the current time range."""
         self.is_loading = True

@@ -4,12 +4,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from alloq_project.states.planning_grid_state import PlanningStore
 from reflex_base.registry import RegistrationContext
 from starlette.types import Receive, Scope, Send
 
 from appkit_commons.middleware import ForceHTTPSMiddleware
 from appkit_user.authentication import add_session_guard
 from appkit_user.authentication.session_filter import SessionFilter
+from appkit_user.authentication.session_validation import welcome_route
+from appkit_user.authentication.states import LoginState
 
 from app import app as app_module
 from app.app import add_https_middleware, add_security_headers, auth_page_logos
@@ -83,6 +86,33 @@ class TestAppWiring:
         assert registered_pages["/"]["title"] == "Ressourcenplanung"
         assert registered_pages["/plan"]["title"] == "Ressourcenplanung"
         assert registered_pages["/dashboard"]["title"] == "Übersicht"
+
+    def test_planning_routes_gate_the_shell_and_load_planning(self) -> None:
+        routes = {
+            kwargs["route"]: (page, kwargs["on_load"])
+            for page, kwargs in RegistrationContext.ensure_context().decorated_pages
+            if kwargs["route"] in {"/", "/plan"}
+        }
+        for route in ("/", "/plan"):
+            page, on_load = routes[route]
+            assert PlanningStore.load.fn in [
+                getattr(handler, "handler", handler).fn for handler in on_load
+            ]
+            rendered = str(page())
+            shell = rendered.index("aq-window")
+            assert "is_hydrated" in rendered[:shell]
+            assert "is_verified" in rendered[:shell]
+            assert "roles" in rendered[:shell]
+            assert "Zu den Angeboten" not in rendered
+
+    def test_registers_appkit_approval_page(self) -> None:
+        page, kwargs = next(
+            (page, kwargs)
+            for page, kwargs in RegistrationContext.ensure_context().decorated_pages
+            if kwargs["route"] == welcome_route()
+        )
+        assert kwargs["on_load"].fn is LoginState.leave_welcome_if_approved.fn
+        assert "Freigabe ausstehend" in str(page())
 
     def test_session_guard_installed(self) -> None:
         transformers = app_module.app.api_transformer

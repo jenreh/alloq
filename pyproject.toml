@@ -13,7 +13,7 @@ dependencies = [
     "alloq-team",
     "appkit-user==1.24.0",
     "appkit-mantine==1.24.0",
-    "appkit-commons[azure]==1.24.0",
+    "appkit-commons[azure,cli]==1.24.0",
     "psycopg[binary,pool]==3.3.10",
     "reflex==0.12.0",
     "sqlmodel>=0.0.50",
@@ -63,10 +63,13 @@ alloq-dashboard = { workspace = true }
 alloq-offer = { workspace = true }
 alloq-project = { workspace = true }
 alloq-team = { workspace = true }
+# The published 1.24.0 wheel predates AppKit Vault client support.
+appkit-commons = { url = "https://github.com/jenreh/appkit/archive/7bbdb57b7f2ada91fff26fa73a5baef9c64d0ccd.zip", subdirectory = "components/appkit-commons" }
 # for **PRODUCTION** builds comment out the following lines to use published versions
 # uncomment for local development to use the local versions of the appkit components
 #appkit-mantine = { path = "../appkit/components/appkit-mantine", editable = true }
 #appkit-user = { path = "../appkit/components/appkit-user", editable = true }
+# Replace the archive source above to use an editable appkit-commons checkout.
 #appkit-commons = { path = "../appkit/components/appkit-commons", editable = true }
 
 

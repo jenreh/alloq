@@ -16,6 +16,8 @@ from appkit_user.authentication.components.login import _icon_src, oauth_button
 from appkit_user.authentication.states import LOGIN_ROUTE, LoginState
 from appkit_user.configuration import OAuthProvider
 
+from app.configuration import configure
+
 ICON_PX: Final = 72
 CARD_WIDTH: Final = "340px"
 SSO_BUTTON: Final = {
@@ -56,26 +58,15 @@ def _identity() -> rx.Component:
 def _password_form() -> rx.Component:
     return rx.form(
         mn.stack(
-            rx.cond(
-                LoginState.error_message,
-                mn.alert(
-                    LoginState.error_message,
-                    color="red",
-                    variant="light",
-                    radius="md",
-                    p="8px 10px",
-                    fz="12.5px",
-                ),
-            ),
             mn.text_input(
                 name="username",
-                label="E-Mail",
+                label="E-Mail oder Benutzername",
                 placeholder="name@firma.de",
                 auto_focus=True,
                 required=True,
                 size="sm",
                 radius="md",
-                custom_attrs={"autoComplete": "username", "type": "email"},
+                custom_attrs={"autoComplete": "username", "type": "text"},
             ),
             mn.password_input(
                 name="password",
@@ -109,11 +100,11 @@ def _password_form() -> rx.Component:
     )
 
 
-def _single_sign_on() -> rx.Component:
+def _single_sign_on(*, show_divider: bool) -> rx.Component:
     return rx.cond(
         LoginState.enable_azure_oauth | LoginState.enable_github_oauth,
         mn.stack(
-            mn.divider(label="oder", label_position="center"),
+            mn.divider(label="oder", label_position="center") if show_divider else None,
             oauth_button(
                 provider=OAuthProvider.AZURE,
                 text="Mit Microsoft anmelden",
@@ -136,11 +127,27 @@ def _single_sign_on() -> rx.Component:
 
 
 def login_view() -> rx.Component:
+    password_login_enabled = configure().app.password_login_enabled
     return mn.box(
         mn.stack(
             _identity(),
             mn.box(
-                mn.stack(_password_form(), _single_sign_on(), gap=16),
+                mn.stack(
+                    rx.cond(
+                        LoginState.error_message,
+                        mn.alert(
+                            LoginState.error_message,
+                            color="red",
+                            variant="light",
+                            radius="md",
+                            p="8px 10px",
+                            fz="12.5px",
+                        ),
+                    ),
+                    _password_form() if password_login_enabled else None,
+                    _single_sign_on(show_divider=password_login_enabled),
+                    gap=16,
+                ),
                 w=CARD_WIDTH,
                 maw="calc(100vw - 32px)",
                 p=20,

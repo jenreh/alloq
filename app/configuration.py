@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 class AppConfig(ApplicationConfig):
     authentication: AuthenticationConfiguration
+    password_login_enabled: bool = False
     # Peer addresses allowed to set X-Forwarded-Proto. None trusts every peer,
     # so set it wherever the backend port is reachable without the proxy.
     trusted_proxies: set[str] | None = None

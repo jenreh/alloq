@@ -8,6 +8,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import reflex as rx
 from alloq_commons.entities import (
     AbsenceEntity,
     CapacityAllocationEntity,
@@ -28,6 +29,14 @@ from alloq_project.services.planning_builders import (
 )
 from alloq_project.states.planning_grid_state import PlanningStore
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from appkit_user.authentication.backend.models import User
+from appkit_user.authentication.session_validation import (
+    LOGIN_ROUTE,
+    SessionStatus,
+    SessionValidationResult,
+    welcome_route,
+)
 
 # Allowed fakes hold the roles; the admin switch grants no planning access.
 _PLANNER_ROLES = [PROJECT_MANAGER_ROLE.name, EMPLOYEE_ROLE.name]
@@ -70,6 +79,39 @@ def _mock_session_ctx(session: Any) -> Any:
 
 async def _drain(handler: Any) -> list[Any]:
     return [event async for event in handler]
+
+
+@pytest.mark.parametrize(
+    ("status", "user", "target"),
+    [
+        (SessionStatus.ABSENT, None, LOGIN_ROUTE),
+        (SessionStatus.EXPIRED, None, LOGIN_ROUTE),
+        (SessionStatus.ERROR, None, LOGIN_ROUTE),
+        (SessionStatus.VALID, User(user_id=1), welcome_route()),
+        (
+            SessionStatus.VALID,
+            User(user_id=2, is_verified=True, is_admin=True),
+            LOGIN_ROUTE,
+        ),
+    ],
+)
+async def test_planning_load_redirects_without_reading_data(
+    status: SessionStatus, user: User | None, target: str
+) -> None:
+    login = SimpleNamespace(redir=AsyncMock(return_value=rx.redirect(LOGIN_ROUTE)))
+    result = SessionValidationResult(status, user=user)
+    validate = AsyncMock(return_value=(login, result))
+    with (
+        patch("alloq_commons.access.session_user", validate),
+        patch.object(PlanningStore, "_load_entities", AsyncMock()) as load_entities,
+    ):
+        events = await _drain(PlanningStore().load())
+
+    assert len(events) == 1
+    expected = rx.redirect(target)
+    assert events[0].handler.fn.__name__ == expected.handler.fn.__name__
+    assert str(events[0].args) == str(expected.args)
+    load_entities.assert_not_awaited()
 
 
 def _store(view_mode: str = "Grid") -> PlanningStore:

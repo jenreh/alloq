@@ -28,6 +28,7 @@ from appkit_commons.roles import Role
 from appkit_user.authentication.backend.models import User
 from appkit_user.authentication.components.components import requires_role
 from appkit_user.authentication.session_validation import (
+    LOGIN_ROUTE,
     SessionStatus,
     SessionValidationResult,
     SessionValidator,
@@ -138,14 +139,18 @@ async def session_user(state: Any) -> tuple[LoginState, SessionValidationResult]
 
 
 def _guard[F: Callable[..., Any]](
-    func: F, allowed: Callable[[User], bool], level: str
+    func: F,
+    allowed: Callable[[User], bool],
+    level: str,
+    *,
+    redirect_denied: bool = False,
 ) -> F:
     """Wrap event handler ``func`` so only ``allowed`` users run it.
 
     Checks the session in the database like appkit's ``requires_admin``: a
     failing check is refused, a dead session is redirected by ``redir``, a user
     awaiting approval goes to the welcome page, and everyone else without the
-    right gets a permission error.
+    right gets a permission error or a login redirect for a protected page.
     """
 
     async def _check(self: Any) -> tuple[bool, Any]:
@@ -153,7 +158,11 @@ def _guard[F: Callable[..., Any]](
         login_state, result = await session_user(self)
         if result.status is SessionStatus.ERROR:
             logger.warning("Session check failed, refusing '%s'", func.__name__)
-            return False, rx.toast.error(_CHECK_FAILED_MSG, position="top-right")
+            return False, (
+                rx.redirect(LOGIN_ROUTE)
+                if redirect_denied
+                else rx.toast.error(_CHECK_FAILED_MSG, position="top-right")
+            )
         user = result.user
         if not result.is_valid or user is None:
             logger.debug("No valid session for '%s', redirecting.", func.__name__)
@@ -168,7 +177,11 @@ def _guard[F: Callable[..., Any]](
                 level,
                 func.__name__,
             )
-            return False, rx.toast.error(_NOT_AUTHORIZED_MSG, position="top-right")
+            return False, (
+                rx.redirect(LOGIN_ROUTE)
+                if redirect_denied
+                else rx.toast.error(_NOT_AUTHORIZED_MSG, position="top-right")
+            )
         return True, None
 
     @wraps(func)
@@ -195,6 +208,11 @@ def _guard[F: Callable[..., Any]](
 def requires_viewer[F: Callable[..., Any]](func: F) -> F:
     """Allow a read-only event for the employee role."""
     return _guard(func, _holds(EMPLOYEE_ROLE), "viewer")
+
+
+def requires_viewer_page[F: Callable[..., Any]](func: F) -> F:
+    """Guard a page load and redirect users without access."""
+    return _guard(func, _holds(EMPLOYEE_ROLE), "viewer", redirect_denied=True)
 
 
 def requires_editor[F: Callable[..., Any]](func: F) -> F:
