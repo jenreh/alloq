@@ -12,7 +12,8 @@
 		// The uv cache volume and the workspace are different filesystems
 		"UV_LINK_MODE": "copy",
 		// Keep .claude.json inside the persisted ~/.claude volume
-		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+		"CODEX_HOME": "/home/vscode/.codex"
 	},
 	"mounts": [
 		"source=${localEnv:HOME}${env:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached"
