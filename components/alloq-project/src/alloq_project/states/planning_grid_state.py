@@ -161,7 +161,7 @@ class PlanningStore(
     absence_days: rx.Field[dict[str, list[float]]] = rx.field(default_factory=dict)
 
     view_mode: rx.Field[str] = rx.field("Grid")
-    time_range: rx.Field[str] = rx.field("3 Monate")
+    time_range: rx.Field[str] = rx.field("6 Monate")
 
     current_employee_id: rx.Field[int | None] = rx.field(None)
     current_week: rx.Field[str] = rx.field("")
